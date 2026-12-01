@@ -153,7 +153,7 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
         {podeEscrever && <button className="btn-gold" onClick={() => setNovo(true)}><Plus size={18} />{cfg.botaoNovo}</button>}
       </PageHeader>
       {cfg.topo}
-      <div className="card mb-3 flex items-center gap-2">
+      <div className="card mb-2 flex items-center gap-2 !p-2 sm:mb-3 sm:!p-4">
         <div className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" /><input className="pl-9" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
         {temFiltro && <button className="btn-ghost relative sm:hidden" aria-label="Filtros" onClick={() => setFiltroAberto(true)}><SlidersHorizontal size={18} />{filtrosAtivos > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{filtrosAtivos}</span>}</button>}
         <div className="hidden gap-2 sm:flex">{filtrosEl}</div>
@@ -161,12 +161,12 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
       {filtroAberto && <Modal titulo="Filtros" onClose={() => setFiltroAberto(false)}><div className="space-y-3">{filtrosEl}<button className="btn-primary w-full" onClick={() => setFiltroAberto(false)}>Aplicar</button></div></Modal>}
       {erro && <div className="mb-3"><Aviso tipo="erro">{erro}</Aviso></div>}
       {!q.isLoading && !q.error && rows.length > 0 && (
-        <div className="space-y-2 sm:hidden">
+        <div className="space-y-1.5 sm:hidden">
           {rows.map((r) => (
-            <div key={r.id} className="card !p-3">
-              <div className="mb-1 flex items-start justify-between gap-2"><div className="min-w-0 text-base">{cfg.colunas[0].render ? cfg.colunas[0].render(r) : String(r[cfg.colunas[0].key] ?? '—')}</div><div className="-mr-2 -mt-2 flex shrink-0">{botoes(r)}</div></div>
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                {cfg.colunas.slice(1, 7).map((c) => (<div key={c.key} className="min-w-0"><dt className="text-xs text-slate-500">{c.label}</dt><dd className="truncate font-medium">{c.render ? c.render(r) : String(r[c.key] ?? '—')}</dd></div>))}
+            <div key={r.id} className="card !p-2.5">
+              <div className="mb-0.5 flex items-start justify-between gap-2"><div className="min-w-0 text-base">{cfg.colunas[0].render ? cfg.colunas[0].render(r) : String(r[cfg.colunas[0].key] ?? '—')}</div><div className="-mr-1.5 -mt-1.5 flex shrink-0">{botoes(r)}</div></div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[13px]">
+                {cfg.colunas.slice(1, 7).map((c) => (<div key={c.key} className="min-w-0"><dt className="text-[11px] text-slate-500">{c.label}</dt><dd className="truncate font-medium">{c.render ? c.render(r) : String(r[c.key] ?? '—')}</dd></div>))}
               </dl>
             </div>))}
         </div>)}

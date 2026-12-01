@@ -12,7 +12,7 @@ import { Aviso, Carregando, Modal, PageHeader, Secao, Stat } from '../components
 
 const seguro = async (p: Promise<any[]>) => { try { return await p } catch { return [] } }
 const Grafico = ({ titulo, children, vazio }: { titulo: string; children: React.ReactNode; vazio?: boolean }) => (
-  <div className="card"><h3 className="mb-2 font-semibold text-brand-900">{titulo}</h3><div className="h-60">{vazio ? <div className="grid h-full place-items-center text-sm text-slate-500">Sem dados no período.</div> : <ResponsiveContainer>{children as any}</ResponsiveContainer>}</div></div>)
+  <div className="card"><h3 className="mb-1 text-sm font-semibold text-brand-900 sm:mb-2 sm:text-base">{titulo}</h3><div className="h-48 sm:h-60">{vazio ? <div className="grid h-full place-items-center text-sm text-slate-500">Sem dados no período.</div> : <ResponsiveContainer>{children as any}</ResponsiveContainer>}</div></div>)
 const cores = ['#25834B', '#E6B83F', '#0369a1', '#b45309', '#7c3aed', '#be123c']
 
 export function Dashboard() {
@@ -49,8 +49,8 @@ export function Dashboard() {
       </PageHeader>
       {filtroAberto && <Modal titulo="Filtros do painel" onClose={() => setFiltroAberto(false)}><div className="space-y-3">{filtros}<button className="btn-primary w-full" onClick={() => setFiltroAberto(false)}>Aplicar</button></div></Modal>}
       {semDados && <div className="mb-4"><Aviso>Nenhum lote cadastrado ainda. Comece em <Link className="font-semibold underline" to="/lotes?novo=1">Registrar compra de pintinhos</Link>. Todos os números abaixo são calculados a partir dos seus registros.</Aviso></div>}
-      {(al.data?.length ?? 0) > 0 && <Link to="/alertas" className="mb-4 block"><Aviso tipo="erro">{al.data!.filter((a) => a.nivel === 'critico').length} alerta(s) crítico(s) e {al.data!.length} no total — toque para ver.</Aviso></Link>}
-      <div className="grid gap-3 sm:grid-cols-3">
+      {(al.data?.length ?? 0) > 0 && <Link to="/alertas" className="mb-2.5 block sm:mb-4"><Aviso tipo="erro">{al.data!.filter((a) => a.nivel === 'critico').length} alerta(s) crítico(s) e {al.data!.length} no total — toque para ver.</Aviso></Link>}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 [&>*:nth-child(3)]:col-span-2 sm:[&>*:nth-child(3)]:col-span-1">
         <Stat grande label="Aves vivas" valor={num(k.vivas)} tom="bom" sub={k.comprados ? `de ${num(k.comprados)} compradas` : undefined} />
         {fin ? <><Stat grande label={k.lucro >= 0 ? 'Lucro do período' : 'Prejuízo do período'} valor={brl(k.lucro)} tom={k.lucro >= 0 ? 'bom' : 'ruim'} sub={`Vendas ${brl(k.vendas)} − despesas ${brl(k.despesas)}`} />
           <Stat grande label="A receber" valor={brl(k.aReceber)} tom="ouro" sub={`A pagar: ${brl(k.aPagar)}`} /></>
@@ -68,7 +68,7 @@ export function Dashboard() {
       {fin && <Secao titulo="Financeiro do período" cols={3}>
         <Stat label="Vendas" valor={brl(k.vendas)} tom="bom" /><Stat label="Despesas" valor={brl(k.despesas)} tom="ruim" /><Stat label="A pagar" valor={brl(k.aPagar)} tom="ouro" />
       </Secao>}
-      <h2 className="mb-2 mt-8 text-sm font-bold uppercase tracking-wide text-brand-800">Gráficos</h2>
+      <h2 className="mb-1.5 mt-5 text-xs font-bold sm:mb-2 sm:mt-8 sm:text-sm uppercase tracking-wide text-brand-800">Gráficos</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         <Grafico titulo="Evolução dos lotes (aves)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, Vivas: l.vivas, Mortas: l.mortos, Abatidas: l.abatidas_encaminhadas }))}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />
           <Bar maxBarSize={56} dataKey="Vivas" stackId="a" fill="#25834B" /><Bar maxBarSize={56} dataKey="Abatidas" stackId="a" fill="#E6B83F" /><Bar maxBarSize={56} dataKey="Mortas" stackId="a" fill="#dc2626" /></BarChart></Grafico>
