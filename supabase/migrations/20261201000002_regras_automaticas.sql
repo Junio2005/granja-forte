@@ -369,6 +369,8 @@ grant select, insert, update, delete on all tables in schema public to authentic
 revoke insert, update, delete on public.audit_log from authenticated;
 revoke insert, delete on public.profiles from authenticated;
 revoke delete on public.configuracoes from authenticated;
-revoke execute on all functions in schema public from public, anon;
-grant execute on function public.my_role(), public.is_admin(), public.is_manager(), public.can_module(text),
-  public.aves_vivas(uuid, uuid), public.saldo_racao(text, uuid), public.saldo_produto(uuid, uuid) to authenticated;
+-- Funções SECURITY DEFINER não podem ser chamadas diretamente pela API (RPC): só os helpers de permissão.
+-- Triggers continuam funcionando (não exigem EXECUTE do usuário).
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function public.my_role(), public.is_admin(), public.is_manager(), public.can_module(text) to authenticated;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;

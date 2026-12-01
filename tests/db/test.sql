@@ -116,3 +116,9 @@ set request.jwt.sub = '00000000-0000-0000-0000-0000000000c3';
 do $$ begin assert (select count(*) from lotes) = 0, 'sem perfil ativo não lê'; end $$;
 reset role;
 select 'testes ok' as resultado;
+-- funções internas não podem ser chamadas pela API por usuário logado
+set role authenticated; set request.jwt.sub = '00000000-0000-0000-0000-0000000000a1';
+select pg_temp.expect_error($$select public.sync_lancamento('x', gen_random_uuid(), 'receita', 'Venda de frangos', 'fraude', 999, current_date, null, true, null, null, null)$$, 'permission denied');
+select pg_temp.expect_error($$select public.drop_lancamento('vendas', gen_random_uuid())$$, 'permission denied');
+reset role;
+select 'rpc bloqueado' as resultado;
