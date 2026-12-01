@@ -299,7 +299,7 @@ with mort as (select lote_id, sum(quantidade) as mortos from public.mortalidade 
      peso as (select distinct on (lote_id) lote_id, peso_medio_kg, data as data_pesagem from public.pesagens order by lote_id, data desc, created_at desc),
      desp as (select lote_id, sum(valor) as despesas from public.lancamentos where tipo = 'despesa' and categoria <> 'Ração' group by lote_id),
      rec as (select lote_id, sum(valor) as receita from public.lancamentos where tipo = 'receita' group by lote_id)
-select l.id, l.nome, l.data_entrada, l.quantidade as comprados, l.status, l.galpao, l.linhagem, l.previsao_comercializacao,
+select l.id, l.nome, l.data_entrada, l.fornecedor_id, l.valor_unitario, l.idade_inicial_dias, l.observacoes, l.created_at, l.quantidade as comprados, l.status, l.galpao, l.linhagem, l.previsao_comercializacao,
   l.valor_total as valor_compra,
   coalesce(m.mortos, 0) as mortos,
   coalesce(a.encaminhadas, 0) as abatidas_encaminhadas,
