@@ -3,6 +3,8 @@
 Sistema de gestão de granja de frango caipirão: lotes, mortalidade, ração, pesagem, sanidade, abate, estoque, clientes, vendas, financeiro, custo de produção, fornecedores, relatórios (PDF/Excel), alertas, usuários e configurações.
 Stack: Vite + React + TypeScript + Tailwind, Supabase (Postgres, Auth, Storage, RLS). Compatível com Lovable.
 
+**App publicado:** https://granja-forte.vercel.app/ (Vercel, a cada push na `main`)
+
 ## Como colocar no ar
 1. Crie um projeto no Supabase e aplique as migrações de `supabase/migrations/` em ordem (SQL Editor ou `supabase db push`).
 2. Copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (chave publishable; nunca use a `service_role`).

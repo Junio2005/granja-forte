@@ -4,7 +4,7 @@ import type { CrudConfig } from './CrudPage'
 
 const nome = (k: string) => (r: Row) => r[k]?.nome ?? '—'
 const Badge = ({ ok, sim, nao }: { ok: boolean; sim: string; nao: string }) => (
-  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ok ? 'bg-brand-100 text-brand-900' : 'bg-gold-100 text-gold-600'}`}>{ok ? sim : nao}</span>)
+  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ok ? 'bg-brand-100 text-brand-900' : 'bg-gold-100 text-gold-700'}`}>{ok ? sim : nao}</span>)
 const FORMAS = [{ value: 'dinheiro', label: 'Dinheiro' }, { value: 'pix', label: 'PIX' }, { value: 'cartao', label: 'Cartão' }, { value: 'transferencia', label: 'Transferência' }, { value: 'a_prazo', label: 'A prazo' }]
 export const rotuloForma = (v: string) => FORMAS.find((f) => f.value === v)?.label ?? v
 const positivo = (v: Row, k: string, rot: string) => (Number(v[k]) > 0 ? null : `${rot} deve ser maior que zero.`)

@@ -19,18 +19,22 @@ export function Modal({ titulo, onClose, children, largo }: { titulo: string; on
 export const PageHeader = ({ titulo, sub, children }: { titulo: string; sub?: string; children?: ReactNode }) => (
   <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
     <div><h1 className="text-2xl font-bold text-brand-900">{titulo}</h1>{sub && <p className="text-sm text-slate-500">{sub}</p>}</div>
-    <div className="flex flex-wrap gap-2">{children}</div>
+    <div className="flex w-full min-w-0 flex-wrap gap-2 sm:w-auto">{children}</div>
   </div>
 )
 
-export const Stat = ({ label, valor, sub, tom = 'neutro', icone }: { label: string; valor: string; sub?: string; tom?: 'neutro' | 'bom' | 'ruim' | 'ouro'; icone?: ReactNode }) => (
-  <div className={`card border-l-4 ${tom === 'bom' ? 'border-l-brand-600' : tom === 'ruim' ? 'border-l-red-500' : tom === 'ouro' ? 'border-l-gold' : 'border-l-slate-300'}`}>
+export const Stat = ({ label, valor, sub, tom = 'neutro', icone, grande }: { label: string; valor: string; sub?: string; tom?: 'neutro' | 'bom' | 'ruim' | 'ouro'; icone?: ReactNode; grande?: boolean }) => (
+  <div className={`card border-l-4 ${grande ? '!p-4 shadow-md sm:!p-5' : ''} ${tom === 'bom' ? 'border-l-brand-600' : tom === 'ruim' ? 'border-l-red-500' : tom === 'ouro' ? 'border-l-gold' : 'border-l-slate-300'}`}>
     <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wide text-slate-500"><span>{label}</span>{icone}</div>
-    <div className={`mt-1 text-2xl font-bold ${tom === 'ruim' ? 'text-red-600' : 'text-brand-900'}`}>{valor}</div>
+    <div className={`mt-1 font-bold ${grande ? 'text-3xl sm:text-4xl' : 'text-2xl'} ${tom === 'ruim' ? 'text-red-600' : 'text-brand-900'}`}>{valor}</div>
     {sub && <div className="text-xs text-slate-500">{sub}</div>}
   </div>
 )
 
+export const Secao = ({ titulo, children, cols = 4 }: { titulo: string; children: ReactNode; cols?: 3 | 4 }) => (
+  <section className="mt-6"><h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-brand-800">{titulo}</h2>
+    <div className={`grid grid-cols-2 gap-3 ${cols === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>{children}</div></section>
+)
 export const Vazio = ({ texto }: { texto: string }) => <div className="py-10 text-center text-slate-500">{texto}</div>
 export const Carregando = () => <div className="py-10 text-center text-slate-500">Carregando…</div>
 export const Aviso = ({ tipo = 'info', children }: { tipo?: 'info' | 'erro' | 'ok'; children: ReactNode }) => (
