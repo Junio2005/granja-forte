@@ -27,13 +27,13 @@ const NAV = [
   { to: '/configuracoes', label: 'Configurações', icon: Settings, mod: '@admin' },
 ]
 const RAPIDAS = [
-  { to: '/lotes?novo=1', label: 'Registrar compra', mod: 'lotes', cor: 'bg-brand-600' },
-  { to: '/mortalidade?novo=1', label: 'Registrar mortalidade', mod: 'mortalidade', cor: 'bg-red-600' },
-  { to: '/racao?novo=consumo', label: 'Registrar consumo de ração', mod: 'racao', cor: 'bg-amber-600' },
-  { to: '/pesagem?novo=1', label: 'Registrar pesagem', mod: 'pesagem', cor: 'bg-sky-700' },
-  { to: '/abate?novo=1', label: 'Registrar abate', mod: 'abate', cor: 'bg-slate-700' },
-  { to: '/vendas?novo=1', label: 'Registrar venda', mod: 'vendas', cor: 'bg-brand-900' },
-  { to: '/financeiro?novo=1', label: 'Registrar despesa', mod: 'financeiro', cor: 'bg-gold-600' },
+  { to: '/lotes?novo=1', label: 'Registrar compra', mod: 'lotes', icon: Bird },
+  { to: '/mortalidade?novo=1', label: 'Registrar mortalidade', mod: 'mortalidade', icon: Skull },
+  { to: '/racao?novo=consumo', label: 'Registrar consumo de ração', mod: 'racao', icon: Wheat },
+  { to: '/pesagem?novo=1', label: 'Registrar pesagem', mod: 'pesagem', icon: Scale },
+  { to: '/abate?novo=1', label: 'Registrar abate', mod: 'abate', icon: Egg },
+  { to: '/vendas?novo=1', label: 'Registrar venda', mod: 'vendas', icon: ShoppingCart },
+  { to: '/financeiro?novo=1', label: 'Registrar despesa', mod: 'financeiro', icon: Wallet },
 ]
 
 export function Layout() {
@@ -75,7 +75,7 @@ export function Layout() {
           <div className="flex-1 font-bold">{config.nome_granja}</div>
           <Link to="/alertas" className="relative p-2" aria-label="Alertas"><Bell />{nAl > 0 && <span className="absolute right-0 top-0 rounded-full bg-red-500 px-1.5 text-[10px] font-bold">{nAl}</span>}</Link>
         </header>
-        <main className="flex-1 overflow-y-auto p-3 pb-28 sm:p-5 lg:pb-8"><div className="mx-auto max-w-7xl"><Outlet /></div></main>
+        <main className="flex-1 overflow-y-auto p-3 pb-32 sm:p-5 lg:pb-8"><div className="mx-auto max-w-7xl"><Outlet /></div></main>
         <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
           <Aba to="/" icon={Home} label="Painel" /><Aba to="/lotes" icon={Bird} label="Lotes" />
           <button onClick={() => setRapido(true)} className="relative -mt-5 flex flex-col items-center" aria-label="Registrar"><span className="grid h-14 w-14 place-items-center rounded-full bg-gold text-brand-900 shadow-lg"><Plus size={28} /></span></button>
@@ -88,7 +88,7 @@ export function Layout() {
           <div className="w-full max-w-md rounded-t-2xl bg-white p-4 sm:rounded-2xl">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold text-brand-900">O que deseja registrar?</h2><button onClick={() => setRapido(false)} aria-label="Fechar"><X /></button></div>
             <div className="grid gap-2">{RAPIDAS.filter((r) => can(r.mod)).map((r) => (
-              <Link key={r.to} to={r.to} onClick={() => setRapido(false)} className={`${r.cor} rounded-xl px-4 py-4 text-center text-lg font-bold text-white active:scale-[.98]`}>{r.label}</Link>))}</div>
+              <Link key={r.to} to={r.to} onClick={() => setRapido(false)} className="flex min-h-14 items-center gap-3 rounded-xl bg-brand-600 px-4 text-lg font-bold text-white active:scale-[.98] hover:bg-brand-800"><r.icon size={24} className="text-gold" />{r.label}</Link>))}</div>
           </div>
         </div>)}
     </div>

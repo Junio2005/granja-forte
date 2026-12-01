@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, ComposedChart } from 'recharts'
 import { useQuery } from '@tanstack/react-query'
 import { buscar, opcoes } from '../lib/data'
 import { evolucaoPeso, indicadores, racaoMensal, serieMensal, vendasMensais } from '../lib/calc'
-import { brl, hoje, kg, num, pct, primeiroDiaMes } from '../lib/format'
+import { brl, dataBR, hoje, kg, num, pct, primeiroDiaMes } from '../lib/format'
 import { useAuth } from '../auth/AuthProvider'
 import { carregarAlertas } from '../lib/alertas'
-import { Aviso, Carregando, PageHeader, Stat } from '../components/ui'
+import { Aviso, Carregando, Modal, PageHeader, Secao, Stat } from '../components/ui'
 
 const seguro = async (p: Promise<any[]>) => { try { return await p } catch { return [] } }
 const Grafico = ({ titulo, children, vazio }: { titulo: string; children: React.ReactNode; vazio?: boolean }) => (
@@ -16,7 +17,7 @@ const cores = ['#25834B', '#E6B83F', '#0369a1', '#b45309', '#7c3aed', '#be123c']
 
 export function Dashboard() {
   const { config, can } = useAuth()
-  const [de, setDe] = useState(primeiroDiaMes()); const [ate, setAte] = useState(hoje()); const [lote, setLote] = useState('')
+  const [de, setDe] = useState(primeiroDiaMes()); const [ate, setAte] = useState(hoje()); const [lote, setLote] = useState(''); const [filtroAberto, setFiltroAberto] = useState(false)
   const q = useQuery({
     queryKey: ['t', 'dashboard'], queryFn: async () => {
       const [lotes, estoque, lanc, vendas, consumo, pesagens] = await Promise.all([
@@ -34,33 +35,50 @@ export function Dashboard() {
   const serie = serieMensal(d.lanc, f); const peso = evolucaoPeso(d.pesagens, d.lotes, f)
   const nomesPeso = lotesVis.map((l) => l.nome).filter((n) => peso.some((p) => p[n] != null))
   const semDados = d.lotes.length === 0
+  const filtros = (
+    <>
+      <input type="date" className="sm:!w-auto" value={de} onChange={(e) => setDe(e.target.value)} aria-label="De" /><input type="date" className="sm:!w-auto" value={ate} onChange={(e) => setAte(e.target.value)} aria-label="Até" />
+      <select className="sm:!w-auto" value={lote} onChange={(e) => setLote(e.target.value)}><option value="">Todos os lotes</option>{opcoes(d.lotes).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+    </>)
+  const resumoFiltro = `${dataBR(de)} a ${dataBR(ate)} · ${lote ? d.lotes.find((l) => l.id === lote)?.nome : 'todos os lotes'}`
   return (
     <div>
       <PageHeader titulo="Painel" sub={`${config.nome_granja} · visão geral da granja`}>
-        <input type="date" className="!w-auto" value={de} onChange={(e) => setDe(e.target.value)} aria-label="De" /><input type="date" className="!w-auto" value={ate} onChange={(e) => setAte(e.target.value)} aria-label="Até" />
-        <select className="!w-auto" value={lote} onChange={(e) => setLote(e.target.value)}><option value="">Todos os lotes</option>{opcoes(d.lotes).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <div className="hidden gap-2 sm:flex">{filtros}</div>
+        <button className="btn-ghost w-full min-w-0 justify-between gap-3 sm:hidden" onClick={() => setFiltroAberto(true)}><span className="flex shrink-0 items-center gap-2"><SlidersHorizontal size={18} />Filtros</span><span className="min-w-0 truncate text-sm font-normal text-slate-500">{resumoFiltro}</span></button>
       </PageHeader>
+      {filtroAberto && <Modal titulo="Filtros do painel" onClose={() => setFiltroAberto(false)}><div className="space-y-3">{filtros}<button className="btn-primary w-full" onClick={() => setFiltroAberto(false)}>Aplicar</button></div></Modal>}
       {semDados && <div className="mb-4"><Aviso>Nenhum lote cadastrado ainda. Comece em <Link className="font-semibold underline" to="/lotes?novo=1">Registrar compra de pintinhos</Link>. Todos os números abaixo são calculados a partir dos seus registros.</Aviso></div>}
       {(al.data?.length ?? 0) > 0 && <Link to="/alertas" className="mb-4 block"><Aviso tipo="erro">{al.data!.filter((a) => a.nivel === 'critico').length} alerta(s) crítico(s) e {al.data!.length} no total — toque para ver.</Aviso></Link>}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Pintinhos comprados" valor={num(k.comprados)} /><Stat label="Aves vivas" valor={num(k.vivas)} tom="bom" />
-        <Stat label="Aves mortas" valor={num(k.mortas)} tom={k.mortas ? 'ruim' : 'neutro'} sub={k.comprados ? pct((100 * k.mortas) / k.comprados) : undefined} /><Stat label="Lotes em andamento" valor={num(k.lotesAndamento)} />
-        <Stat label="Prontas p/ comercializar" valor={num(k.prontas)} tom="ouro" sub={`Peso ≥ ${kg(config.peso_alvo_kg, 2)}`} /><Stat label="Peso médio" valor={k.pesoMedio ? kg(k.pesoMedio, 3) : '—'} />
-        <Stat label="Aves abatidas" valor={num(k.abatidas)} /><Stat label="Estoque de frangos" valor={`${num(k.estoque)} un`} />
-        {fin && <><Stat label="Vendas no período" valor={brl(k.vendas)} tom="bom" /><Stat label="Despesas no período" valor={brl(k.despesas)} tom="ruim" />
-          <Stat label={k.lucro >= 0 ? 'Lucro' : 'Prejuízo'} valor={brl(k.lucro)} tom={k.lucro >= 0 ? 'bom' : 'ruim'} /><div className="hidden lg:block" />
-          <Stat label="A receber" valor={brl(k.aReceber)} tom="ouro" /><Stat label="A pagar" valor={brl(k.aPagar)} tom="ouro" /></>}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Stat grande label="Aves vivas" valor={num(k.vivas)} tom="bom" sub={k.comprados ? `de ${num(k.comprados)} compradas` : undefined} />
+        {fin ? <><Stat grande label={k.lucro >= 0 ? 'Lucro do período' : 'Prejuízo do período'} valor={brl(k.lucro)} tom={k.lucro >= 0 ? 'bom' : 'ruim'} sub={`Vendas ${brl(k.vendas)} − despesas ${brl(k.despesas)}`} />
+          <Stat grande label="A receber" valor={brl(k.aReceber)} tom="ouro" sub={`A pagar: ${brl(k.aPagar)}`} /></>
+          : <><Stat grande label="Prontas p/ comercializar" valor={num(k.prontas)} tom="ouro" sub={`Peso ≥ ${kg(config.peso_alvo_kg, 2)}`} /><Stat grande label="Peso médio" valor={k.pesoMedio ? kg(k.pesoMedio, 3) : '—'} /></>}
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Grafico titulo="Evolução dos lotes (aves)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, Vivas: l.vivas, Mortas: l.mortos, Abatidas: l.abatidas_encaminhadas }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />
-          <Bar dataKey="Vivas" stackId="a" fill="#25834B" /><Bar dataKey="Abatidas" stackId="a" fill="#E6B83F" /><Bar dataKey="Mortas" stackId="a" fill="#dc2626" /></BarChart></Grafico>
-        <Grafico titulo="Mortalidade por lote (%)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, pct: Number(l.mortalidade_pct) }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} unit="%" /><Tooltip formatter={(v: any) => `${v}%`} /><Bar dataKey="pct" name="Mortalidade" fill="#dc2626" /></BarChart></Grafico>
-        <Grafico titulo="Consumo de ração (kg/mês)" vazio={!racaoMensal(d.consumo, f).length}><BarChart data={racaoMensal(d.consumo, f)}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar dataKey="kg" name="Ração (kg)" fill="#E6B83F" /></BarChart></Grafico>
-        <Grafico titulo="Evolução do peso das aves (kg)" vazio={!peso.length}><LineChart data={peso}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="data" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />{nomesPeso.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls />)}</LineChart></Grafico>
+      <Secao titulo="Rebanho">
+        <Stat label="Pintinhos comprados" valor={num(k.comprados)} /><Stat label="Aves mortas" valor={num(k.mortas)} tom={k.mortas ? 'ruim' : 'neutro'} sub={k.comprados ? pct((100 * k.mortas) / k.comprados) : undefined} />
+        <Stat label="Lotes em andamento" valor={num(k.lotesAndamento)} /><Stat label="Aves abatidas" valor={num(k.abatidas)} />
+      </Secao>
+      <Secao titulo="Produção e estoque" cols={fin ? 3 : 3}>
+        {fin && <Stat label="Prontas p/ comercializar" valor={num(k.prontas)} tom="ouro" sub={`Peso ≥ ${kg(config.peso_alvo_kg, 2)}`} />}
+        {fin && <Stat label="Peso médio" valor={k.pesoMedio ? kg(k.pesoMedio, 3) : '—'} />}
+        <Stat label="Estoque de frangos" valor={`${num(k.estoque)} un`} />
+      </Secao>
+      {fin && <Secao titulo="Financeiro do período" cols={3}>
+        <Stat label="Vendas" valor={brl(k.vendas)} tom="bom" /><Stat label="Despesas" valor={brl(k.despesas)} tom="ruim" /><Stat label="A pagar" valor={brl(k.aPagar)} tom="ouro" />
+      </Secao>}
+      <h2 className="mb-2 mt-8 text-sm font-bold uppercase tracking-wide text-brand-800">Gráficos</h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Grafico titulo="Evolução dos lotes (aves)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, Vivas: l.vivas, Mortas: l.mortos, Abatidas: l.abatidas_encaminhadas }))}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />
+          <Bar maxBarSize={56} dataKey="Vivas" stackId="a" fill="#25834B" /><Bar maxBarSize={56} dataKey="Abatidas" stackId="a" fill="#E6B83F" /><Bar maxBarSize={56} dataKey="Mortas" stackId="a" fill="#dc2626" /></BarChart></Grafico>
+        <Grafico titulo="Mortalidade por lote (%)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, pct: Number(l.mortalidade_pct) }))}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} unit="%" /><Tooltip formatter={(v: any) => `${v}%`} /><Bar maxBarSize={56} dataKey="pct" name="Mortalidade" fill="#dc2626" /></BarChart></Grafico>
+        <Grafico titulo="Consumo de ração (kg/mês)" vazio={!racaoMensal(d.consumo, f).length}><BarChart data={racaoMensal(d.consumo, f)}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar maxBarSize={56} dataKey="kg" name="Ração (kg)" fill="#E6B83F" /></BarChart></Grafico>
+        <Grafico titulo="Evolução do peso das aves (kg)" vazio={!peso.length}><LineChart data={peso}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="data" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />{nomesPeso.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls />)}</LineChart></Grafico>
         {fin && <>
-          <Grafico titulo="Vendas mensais" vazio={!vendasMensais(d.vendas, f).length}><BarChart data={vendasMensais(d.vendas, f)}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar dataKey="total" name="Vendas" fill="#25834B" /></BarChart></Grafico>
-          <Grafico titulo="Receitas × despesas" vazio={!serie.length}><BarChart data={serie}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend /><Bar dataKey="receitas" name="Receitas" fill="#25834B" /><Bar dataKey="despesas" name="Despesas" fill="#dc2626" /></BarChart></Grafico>
-          <Grafico titulo="Resultado financeiro" vazio={!serie.length}><ComposedChart data={serie}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar dataKey="resultado" name="Resultado" fill="#E6B83F" /></ComposedChart></Grafico></>}
+          <Grafico titulo="Vendas mensais" vazio={!vendasMensais(d.vendas, f).length}><BarChart data={vendasMensais(d.vendas, f)}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar maxBarSize={56} dataKey="total" name="Vendas" fill="#25834B" /></BarChart></Grafico>
+          <Grafico titulo="Receitas × despesas" vazio={!serie.length}><BarChart data={serie}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend /><Bar maxBarSize={56} dataKey="receitas" name="Receitas" fill="#25834B" /><Bar maxBarSize={56} dataKey="despesas" name="Despesas" fill="#dc2626" /></BarChart></Grafico>
+          <Grafico titulo="Resultado financeiro" vazio={!serie.length}><ComposedChart data={serie}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar maxBarSize={56} dataKey="resultado" name="Resultado" fill="#E6B83F" /></ComposedChart></Grafico></>}
       </div>
     </div>)
 }

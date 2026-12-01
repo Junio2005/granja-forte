@@ -14,14 +14,14 @@ export function Login() {
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password: senha, options: { data: { nome } } })
       if (error) setMsg({ t: 'erro', m: msgErro(error) })
-      else setMsg({ t: 'ok', m: data.session ? 'Conta criada.' : 'Conta criada. Confirme o e-mail (se solicitado) e aguarde a liberação do administrador.' })
+      else setMsg({ t: 'ok', m: data.session ? 'Conta criada.' : 'Conta criada. Confirme o e-mail para entrar. Se já existir um administrador, aguarde a liberação dele.' })
     }
     setOcupado(false)
   }
   return (
     <div className="grid min-h-full place-items-center bg-gradient-to-br from-brand-900 to-brand-600 p-4">
       <form onSubmit={enviar} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="flex flex-col items-center text-center"><Logo size={64} /><h1 className="mt-2 text-2xl font-extrabold text-brand-900">GRANJA FORTE</h1><p className="text-sm font-medium text-gold-600">Gestão Avícola Inteligente</p></div>
+        <div className="flex flex-col items-center text-center"><Logo size={64} /><h1 className="mt-2 text-2xl font-extrabold text-brand-900">GRANJA FORTE</h1><p className="text-sm font-medium text-gold-700">Gestão Avícola Inteligente</p></div>
         {!configurado && <Aviso tipo="erro">Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (veja .env.example).</Aviso>}
         {modo === 'criar' && <Label label="Nome"><input required value={nome} onChange={(e) => setNome(e.target.value)} /></Label>}
         <Label label="E-mail"><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Label>

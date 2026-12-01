@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { supabase, msgErro } from '../lib/supabase'
 import { buscar, opcoes, useCategorias, useInvalidar, useTabela, type Opcao } from '../lib/data'
 import type { Row } from '../lib/types'
@@ -112,6 +112,7 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
   const [lote, setLote] = useState('')
   const [de, setDe] = useState(''); const [ate, setAte] = useState('')
   const [erro, setErro] = useState<string | null>(null)
+  const [filtroAberto, setFiltroAberto] = useState(false)
   const lotes = useTabela('lotes', '*', { col: 'data_entrada' })
   const select = cfg.select ?? '*'
   const q = useQuery({ queryKey: ['t', cfg.fonte ?? cfg.tabela, select], queryFn: () => buscar(cfg.fonte ?? cfg.tabela, select, cfg.ordem ?? { col: 'created_at' }) })
@@ -130,6 +131,19 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
     if (!count) return setErro('Somente administradores e gerentes podem excluir registros.')
     invalidar()
   }
+  const temFiltro = !!(cfg.filtroLote || cfg.filtroData)
+  const filtrosAtivos = [lote, de, ate].filter(Boolean).length
+  const filtrosEl = (
+    <>
+      {cfg.filtroLote && <select className="sm:!w-auto" value={lote} onChange={(e) => setLote(e.target.value)}><option value="">Todos os lotes</option>{opcoes(lotes.data).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
+      {cfg.filtroData && <><input type="date" className="sm:!w-auto" value={de} onChange={(e) => setDe(e.target.value)} aria-label="De" /><input type="date" className="sm:!w-auto" value={ate} onChange={(e) => setAte(e.target.value)} aria-label="Até" /></>}
+    </>)
+  const botoes = (r: Row) => (
+    <>
+      {cfg.acoes?.(r)}
+      {podeEscrever && <button className="btn-icon text-slate-500 hover:bg-slate-100" aria-label="Editar" onClick={() => setEditando(r)}><Pencil size={18} /></button>}
+      {isManager && <button className="btn-icon text-red-500 hover:bg-red-50" aria-label="Excluir" onClick={() => excluir(r)}><Trash2 size={18} /></button>}
+    </>)
   const fechar = () => { setNovo(false); setEditando(null); if (params.has('novo')) { params.delete('novo'); setParams(params, { replace: true }) } }
 
   return (
@@ -139,13 +153,24 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
         {podeEscrever && <button className="btn-gold" onClick={() => setNovo(true)}><Plus size={18} />{cfg.botaoNovo}</button>}
       </PageHeader>
       {cfg.topo}
-      <div className="card mb-3 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-40 flex-1"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" /><input className="pl-9" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
-        {cfg.filtroLote && <select className="!w-auto" value={lote} onChange={(e) => setLote(e.target.value)}><option value="">Todos os lotes</option>{opcoes(lotes.data).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
-        {cfg.filtroData && <><input type="date" className="!w-auto" value={de} onChange={(e) => setDe(e.target.value)} aria-label="De" /><input type="date" className="!w-auto" value={ate} onChange={(e) => setAte(e.target.value)} aria-label="Até" /></>}
+      <div className="card mb-3 flex items-center gap-2">
+        <div className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" /><input className="pl-9" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
+        {temFiltro && <button className="btn-ghost relative sm:hidden" aria-label="Filtros" onClick={() => setFiltroAberto(true)}><SlidersHorizontal size={18} />{filtrosAtivos > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{filtrosAtivos}</span>}</button>}
+        <div className="hidden gap-2 sm:flex">{filtrosEl}</div>
       </div>
+      {filtroAberto && <Modal titulo="Filtros" onClose={() => setFiltroAberto(false)}><div className="space-y-3">{filtrosEl}<button className="btn-primary w-full" onClick={() => setFiltroAberto(false)}>Aplicar</button></div></Modal>}
       {erro && <div className="mb-3"><Aviso tipo="erro">{erro}</Aviso></div>}
-      <div className="card overflow-x-auto !p-0">
+      {!q.isLoading && !q.error && rows.length > 0 && (
+        <div className="space-y-2 sm:hidden">
+          {rows.map((r) => (
+            <div key={r.id} className="card !p-3">
+              <div className="mb-1 flex items-start justify-between gap-2"><div className="min-w-0 text-base">{cfg.colunas[0].render ? cfg.colunas[0].render(r) : String(r[cfg.colunas[0].key] ?? '—')}</div><div className="-mr-2 -mt-2 flex shrink-0">{botoes(r)}</div></div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                {cfg.colunas.slice(1, 7).map((c) => (<div key={c.key} className="min-w-0"><dt className="text-xs text-slate-500">{c.label}</dt><dd className="truncate font-medium">{c.render ? c.render(r) : String(r[c.key] ?? '—')}</dd></div>))}
+              </dl>
+            </div>))}
+        </div>)}
+      <div className={`card overflow-x-auto !p-0 ${!q.isLoading && !q.error && rows.length > 0 ? 'hidden sm:block' : ''}`}>
         {q.isLoading ? <Carregando /> : q.error ? <div className="p-4"><Aviso tipo="erro">{msgErro(q.error)}</Aviso></div> : rows.length === 0 ? <Vazio texto="Nenhum registro encontrado." /> : (
           <table className="w-full">
             <thead className="border-b bg-slate-50"><tr>{cfg.colunas.map((c) => <th key={c.key} className={`th ${c.right ? '!text-right' : ''}`}>{c.label}</th>)}<th className="th" /></tr></thead>
@@ -153,11 +178,7 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-brand-50/50">
                   {cfg.colunas.map((c) => <td key={c.key} className={`td ${c.right ? 'text-right tabular-nums' : ''}`}>{c.render ? c.render(r) : String(r[c.key] ?? '—')}</td>)}
-                  <td className="td whitespace-nowrap text-right">
-                    {cfg.acoes?.(r)}
-                    {podeEscrever && <button className="rounded p-2 text-slate-500 hover:bg-slate-100" aria-label="Editar" onClick={() => setEditando(r)}><Pencil size={16} /></button>}
-                    {isManager && <button className="rounded p-2 text-red-500 hover:bg-red-50" aria-label="Excluir" onClick={() => excluir(r)}><Trash2 size={16} /></button>}
-                  </td>
+                  <td className="td whitespace-nowrap text-right"><div className="flex justify-end">{botoes(r)}</div></td>
                 </tr>))}
             </tbody>
             {cfg.rodape && <tfoot className="border-t bg-slate-50 font-semibold">{cfg.rodape(rows)}</tfoot>}

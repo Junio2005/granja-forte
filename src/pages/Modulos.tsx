@@ -63,7 +63,7 @@ export function PesagemPage() {
         })}
       </div>
       {dados.length > 0 && <div className="card mb-3"><h3 className="mb-2 font-semibold text-brand-900">Evolução do peso médio (kg)</h3>
-        <div className="h-64"><ResponsiveContainer><LineChart data={dados}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="data" tickFormatter={dataBR} fontSize={12} /><YAxis fontSize={12} /><Tooltip labelFormatter={(l: any) => dataBR(String(l))} /><Legend />
+        <div className="h-64"><ResponsiveContainer><LineChart data={dados}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="data" tickFormatter={dataBR} fontSize={12} /><YAxis fontSize={12} /><Tooltip labelFormatter={(l: any) => dataBR(String(l))} /><Legend />
           <ReferenceLine y={config.peso_alvo_kg} stroke="#E6B83F" strokeDasharray="5 5" label="Meta" />
           {nomes.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls dot />)}</LineChart></ResponsiveContainer></div></div>}
     </>)
@@ -90,7 +90,7 @@ export function SanidadePage() {
         const ev = d ? eventos.filter((e) => e.data === d) : []; const atras = ev.some((e) => e.pend && e.data < hoje())
         return <div key={i} className={`min-h-12 rounded border p-1 text-left text-[10px] ${d === hoje() ? 'border-brand-600 bg-brand-50' : 'border-slate-100'}`}>
           <div className="text-xs font-semibold text-slate-600">{d?.slice(8)}</div>
-          {ev.slice(0, 2).map((e, j) => <div key={j} className={`truncate rounded px-1 ${e.pend ? (atras ? 'bg-red-100 text-red-700' : 'bg-gold-100 text-gold-600') : 'bg-brand-100 text-brand-900'}`}>{e.txt}</div>)}
+          {ev.slice(0, 2).map((e, j) => <div key={j} className={`truncate rounded px-1 ${e.pend ? (atras ? 'bg-red-100 text-red-700' : 'bg-gold-100 text-gold-700') : 'bg-brand-100 text-brand-900'}`}>{e.txt}</div>)}
           {ev.length > 2 && <div className="text-slate-500">+{ev.length - 2}</div>}</div>
       })}</div>
       <p className="mt-2 text-xs text-slate-500">Verde = aplicado · Amarelo = previsto · Vermelho = atrasado. Alerta {config.dias_alerta_sanidade} dias antes.</p>
@@ -117,7 +117,7 @@ export function EstoquePage() {
 
 export function VendasPage() {
   const { config } = useAuth()
-  const cfg: CrudConfig = { ...vendasCfg, acoes: (r) => <button className="rounded p-2 text-slate-500 hover:bg-slate-100" aria-label="Comprovante" title="Gerar comprovante" onClick={() => import('../lib/relatorios').then((x) => x.comprovanteVenda(r, config))}><Printer size={16} /></button> }
+  const cfg: CrudConfig = { ...vendasCfg, acoes: (r) => <button className="btn-icon text-slate-500 hover:bg-slate-100" aria-label="Comprovante" title="Gerar comprovante" onClick={() => import('../lib/relatorios').then((x) => x.comprovanteVenda(r, config))}><Printer size={18} /></button> }
   return <CrudPage cfg={cfg} />
 }
 
@@ -129,7 +129,7 @@ const lancCfg = (cats: { value: string }[], anexar: (r: Row) => React.ReactNode)
     { key: 'categoria', label: 'Categoria' }, { key: 'descricao', label: 'Descrição', render: (r) => <>{r.descricao ?? '—'}{r.origem && <span className="ml-1 text-xs text-slate-400">(auto)</span>}</> },
     { key: 'lote', label: 'Lote', render: (r) => r.lotes?.nome ?? '—' }, { key: 'valor', label: 'Valor', right: true, render: (r) => <b>{brl(r.valor)}</b> },
     { key: 'venc', label: 'Vencimento', render: (r) => dataBR(r.vencimento) },
-    { key: 'pago', label: 'Situação', render: (r) => <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.pago ? 'bg-brand-100 text-brand-900' : 'bg-gold-100 text-gold-600'}`}>{r.pago ? 'Pago' : r.tipo === 'receita' ? 'A receber' : 'A pagar'}</span> }],
+    { key: 'pago', label: 'Situação', render: (r) => <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.pago ? 'bg-brand-100 text-brand-900' : 'bg-gold-100 text-gold-700'}`}>{r.pago ? 'Pago' : r.tipo === 'receita' ? 'A receber' : 'A pagar'}</span> }],
   campos: [
     { name: 'tipo', label: 'Tipo', tipo: 'select', required: true, padrao: 'despesa', opcoes: [{ value: 'despesa', label: 'Despesa' }, { value: 'receita', label: 'Receita' }] },
     { name: 'categoria', label: 'Categoria', tipo: 'select', required: true, opcoes: cats.map((c) => ({ value: c.value, label: c.value })) },
@@ -165,9 +165,9 @@ export function FinanceiroPage() {
   async function abrir(r: Row) { const { data, error } = await supabase.storage.from('comprovantes').createSignedUrl(r.anexo_path, 120); if (error) setErro(msgErro(error)); else window.open(data.signedUrl, '_blank') }
   async function baixar(r: Row) { const { error } = await supabase.from('lancamentos').update({ pago: !r.pago }).eq('id', r.id); if (error) setErro(msgErro(error)); else inv() }
   const acoes = (r: Row) => (<>
-    <button className="rounded px-2 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50" onClick={() => baixar(r)}>{r.pago ? 'Reabrir' : 'Dar baixa'}</button>
-    {r.anexo_path ? <button className="rounded p-2 text-brand-600" title="Ver comprovante" onClick={() => abrir(r)}><Paperclip size={16} /></button>
-      : <label className="inline-block cursor-pointer rounded p-2 text-slate-500 hover:bg-slate-100" title="Anexar comprovante"><Paperclip size={16} /><input type="file" className="hidden" accept="image/*,application/pdf" onChange={(e) => anexar(r, e.target.files?.[0] ?? null)} /></label>}</>)
+    <button className="inline-flex h-11 items-center rounded-lg px-3 text-sm font-semibold text-brand-600 hover:bg-brand-50" onClick={() => baixar(r)}>{r.pago ? 'Reabrir' : 'Dar baixa'}</button>
+    {r.anexo_path ? <button className="btn-icon text-brand-600" title="Ver comprovante" onClick={() => abrir(r)}><Paperclip size={18} /></button>
+      : <label className="btn-icon cursor-pointer text-slate-500 hover:bg-slate-100" title="Anexar comprovante"><Paperclip size={18} /><input type="file" className="hidden" accept="image/*,application/pdf" onChange={(e) => anexar(r, e.target.files?.[0] ?? null)} /></label>}</>)
   const topo = (
     <>
       {erro && <div className="mb-3"><Aviso tipo="erro">{erro}</Aviso></div>}
@@ -179,8 +179,8 @@ export function FinanceiroPage() {
         <Stat label="Saldo de caixa" valor={brl(caixaIn - caixaOut)} sub="Recebido − pago" tom={caixaIn - caixaOut >= 0 ? 'bom' : 'ruim'} />
       </div>
       <div className="card mb-3"><div className="mb-2 flex items-center justify-between"><h3 className="font-semibold text-brand-900">Fluxo de caixa mensal</h3><input type="number" className="!w-24" value={ano} onChange={(e) => setAno(e.target.value)} /></div>
-        <div className="h-56"><ResponsiveContainer><BarChart data={fluxo}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend />
-          <Bar dataKey="entradas" fill="#25834B" name="Entradas" /><Bar dataKey="saidas" fill="#dc2626" name="Saídas" /><Bar dataKey="saldo" fill="#E6B83F" name="Saldo" /></BarChart></ResponsiveContainer></div></div>
+        <div className="h-56"><ResponsiveContainer><BarChart data={fluxo}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend />
+          <Bar maxBarSize={56} dataKey="entradas" fill="#25834B" name="Entradas" /><Bar maxBarSize={56} dataKey="saidas" fill="#dc2626" name="Saídas" /><Bar maxBarSize={56} dataKey="saldo" fill="#E6B83F" name="Saldo" /></BarChart></ResponsiveContainer></div></div>
     </>)
   return <CrudPage cfg={{ ...lancCfg([...desp, ...rec], acoes), topo }} />
 }
