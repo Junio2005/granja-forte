@@ -70,15 +70,15 @@ export function Layout() {
       {aberto && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 bg-black/50" onClick={() => setAberto(false)} />
         <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-brand-900">{marca}{menu}{rodape}</aside></div>}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 bg-brand-900 px-3 py-2 text-white lg:hidden">
+        <header className="flex items-center gap-2 bg-brand-900 px-2 py-0.5 text-white lg:hidden">
           <button onClick={() => setAberto(true)} aria-label="Menu" className="p-2"><Menu /></button>
           <div className="flex-1 font-bold">{config.nome_granja}</div>
           <Link to="/alertas" className="relative p-2" aria-label="Alertas"><Bell />{nAl > 0 && <span className="absolute right-0 top-0 rounded-full bg-red-500 px-1.5 text-[10px] font-bold">{nAl}</span>}</Link>
         </header>
-        <main className="flex-1 overflow-y-auto p-3 pb-32 sm:p-5 lg:pb-8"><div className="mx-auto max-w-7xl"><Outlet /></div></main>
+        <main className="flex-1 overflow-y-auto p-2.5 pb-24 sm:p-5 lg:pb-8"><div className="mx-auto max-w-7xl"><Outlet /></div></main>
         <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
           <Aba to="/" icon={Home} label="Painel" /><Aba to="/lotes" icon={Bird} label="Lotes" />
-          <button onClick={() => setRapido(true)} className="relative -mt-5 flex flex-col items-center" aria-label="Registrar"><span className="grid h-14 w-14 place-items-center rounded-full bg-gold text-brand-900 shadow-lg"><Plus size={28} /></span></button>
+          <button onClick={() => setRapido(true)} className="relative -mt-4 flex flex-col items-center" aria-label="Registrar"><span className="grid h-12 w-12 place-items-center rounded-full bg-gold text-brand-900 shadow-lg"><Plus size={26} /></span></button>
           <Aba to="/vendas" icon={ShoppingCart} label="Vendas" /><Aba to="/alertas" icon={Bell} label="Alertas" />
         </nav>
         <button onClick={() => setRapido(true)} className="btn-gold fixed bottom-6 right-6 z-30 hidden !rounded-full !px-5 !py-3 shadow-lg lg:flex"><Plus /> Registrar</button>
@@ -87,12 +87,12 @@ export function Layout() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && setRapido(false)}>
           <div className="w-full max-w-md rounded-t-2xl bg-white p-4 sm:rounded-2xl">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold text-brand-900">O que deseja registrar?</h2><button onClick={() => setRapido(false)} aria-label="Fechar"><X /></button></div>
-            <div className="grid gap-2">{RAPIDAS.filter((r) => can(r.mod)).map((r) => (
-              <Link key={r.to} to={r.to} onClick={() => setRapido(false)} className="flex min-h-14 items-center gap-3 rounded-xl bg-brand-600 px-4 text-lg font-bold text-white active:scale-[.98] hover:bg-brand-800"><r.icon size={24} className="text-gold" />{r.label}</Link>))}</div>
+            <div className="grid gap-1.5">{RAPIDAS.filter((r) => can(r.mod)).map((r) => (
+              <Link key={r.to} to={r.to} onClick={() => setRapido(false)} className="flex min-h-12 items-center gap-3 rounded-xl bg-brand-600 px-4 text-base font-bold text-white active:scale-[.98] hover:bg-brand-800"><r.icon size={24} className="text-gold" />{r.label}</Link>))}</div>
           </div>
         </div>)}
     </div>
   )
 }
 const Aba = ({ to, icon: I, label }: { to: string; icon: any; label: string }) => (
-  <NavLink to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? 'text-brand-600' : 'text-slate-500'}`}><I size={22} />{label}</NavLink>)
+  <NavLink to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center gap-0 py-1.5 text-[10px] font-medium ${isActive ? 'text-brand-600' : 'text-slate-500'}`}><I size={20} />{label}</NavLink>)
