@@ -56,13 +56,13 @@ export function PesagemPage() {
       <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(lotes.data ?? []).filter((l) => l.status === 'em_andamento').map((l) => {
           const p = Number(l.ultimo_peso_medio ?? 0); const alvo = config.peso_alvo_kg
-          return <div key={l.id} className="card"><div className="text-xs font-medium uppercase text-slate-500">{l.nome}</div>
+          return <div key={l.id} className="card"><div className="text-[13px] font-medium text-muted">{l.nome}</div>
             <div className="text-2xl font-bold text-brand-900">{p ? kg(p, 3) : 'Sem pesagem'}</div>
             <div className="mt-2 h-2 rounded-full bg-slate-200"><div className="h-2 rounded-full bg-brand-600" style={{ width: `${Math.min(100, (p / alvo) * 100)}%` }} /></div>
             <div className="mt-1 text-xs text-slate-500">{p >= alvo ? 'Peso planejado atingido' : `Faltam ${kg(alvo - p, 3)} para a meta de ${kg(alvo, 2)}`}</div></div>
         })}
       </div>
-      {dados.length > 0 && <div className="card mb-3"><h3 className="mb-2 font-semibold text-brand-900">Evolução do peso médio (kg)</h3>
+      {dados.length > 0 && <div className="card mb-3"><h3 className="mb-2 font-semibold text-ink">Evolução do peso médio (kg)</h3>
         <div className="h-64"><ResponsiveContainer><LineChart data={dados}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="data" tickFormatter={dataBR} fontSize={12} /><YAxis fontSize={12} /><Tooltip labelFormatter={(l: any) => dataBR(String(l))} /><Legend />
           <ReferenceLine y={config.peso_alvo_kg} stroke="#E6B83F" strokeDasharray="5 5" label="Meta" />
           {nomes.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls dot />)}</LineChart></ResponsiveContainer></div></div>}

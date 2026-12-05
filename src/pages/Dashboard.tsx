@@ -12,7 +12,7 @@ import { Aviso, Carregando, Modal, PageHeader, Secao, Stat } from '../components
 
 const seguro = async (p: Promise<any[]>) => { try { return await p } catch { return [] } }
 const Grafico = ({ titulo, children, vazio }: { titulo: string; children: React.ReactNode; vazio?: boolean }) => (
-  <div className="card"><h3 className="mb-1 text-sm font-semibold text-brand-900 sm:mb-2 sm:text-base">{titulo}</h3><div className="h-48 sm:h-60">{vazio ? <div className="grid h-full place-items-center text-sm text-slate-500">Sem dados no período.</div> : <ResponsiveContainer>{children as any}</ResponsiveContainer>}</div></div>)
+  <div className="card"><h3 className="mb-1 text-sm font-semibold text-ink sm:mb-2 sm:text-base">{titulo}</h3><div className="h-48 sm:h-60">{vazio ? <div className="grid h-full place-items-center text-sm text-slate-500">Sem dados no período.</div> : <ResponsiveContainer>{children as any}</ResponsiveContainer>}</div></div>)
 const cores = ['#25834B', '#E6B83F', '#0369a1', '#b45309', '#7c3aed', '#be123c']
 
 export function Dashboard() {
@@ -68,7 +68,7 @@ export function Dashboard() {
       {fin && <Secao titulo="Financeiro do período" cols={3}>
         <Stat label="Vendas" valor={brl(k.vendas)} tom="bom" /><Stat label="Despesas" valor={brl(k.despesas)} tom="ruim" /><Stat label="A pagar" valor={brl(k.aPagar)} tom="ouro" />
       </Secao>}
-      <h2 className="mb-1.5 mt-5 text-xs font-bold sm:mb-2 sm:mt-8 sm:text-sm uppercase tracking-wide text-brand-800">Gráficos</h2>
+      <h2 className="mb-1.5 mt-6 text-base font-semibold text-ink sm:mb-2 sm:mt-9 sm:text-xl">Gráficos</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         <Grafico titulo="Evolução dos lotes (aves)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, Vivas: l.vivas, Mortas: l.mortos, Abatidas: l.abatidas_encaminhadas }))}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />
           <Bar maxBarSize={56} dataKey="Vivas" stackId="a" fill="#25834B" /><Bar maxBarSize={56} dataKey="Abatidas" stackId="a" fill="#E6B83F" /><Bar maxBarSize={56} dataKey="Mortas" stackId="a" fill="#dc2626" /></BarChart></Grafico>

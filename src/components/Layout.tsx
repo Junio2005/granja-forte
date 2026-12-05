@@ -44,7 +44,7 @@ export function Layout() {
   const visivel = (m: string) => (m === '' ? true : m === '@admin' ? isAdmin : m === '@gerente' ? isManager : can(m))
   const itens = NAV.filter((i) => visivel(i.mod))
   const nAl = alertas.data?.length ?? 0
-  const link = ({ isActive }: { isActive: boolean }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-gold text-brand-900' : 'text-white/85 hover:bg-white/10'}`
+  const link = ({ isActive }: { isActive: boolean }) => `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium ${isActive ? 'bg-gold text-brand-900' : 'text-white/85 hover:bg-white/10'}`
   const menu = (
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
       {itens.map((i) => (
@@ -56,7 +56,7 @@ export function Layout() {
   const marca = (
     <div className="flex items-center gap-3 p-4">
       {config.logo_url ? <img src={config.logo_url} alt="" className="h-10 w-10 rounded-lg bg-white object-contain" /> : <Logo size={40} />}
-      <div className="leading-tight"><div className="font-extrabold tracking-wide text-white">{config.nome_granja}</div><div className="text-[11px] text-gold">{config.subtitulo}</div></div>
+      <div className="leading-tight"><div className="font-semibold tracking-tight text-white">{config.nome_granja}</div><div className="text-[11px] text-gold">{config.subtitulo}</div></div>
     </div>)
   const rodape = (
     <div className="border-t border-white/15 p-3 text-xs text-white/80">
@@ -76,7 +76,7 @@ export function Layout() {
           <Link to="/alertas" className="relative p-2" aria-label="Alertas"><Bell />{nAl > 0 && <span className="absolute right-0 top-0 rounded-full bg-red-500 px-1.5 text-[10px] font-bold">{nAl}</span>}</Link>
         </header>
         <main className="flex-1 overflow-y-auto p-2.5 pb-24 sm:p-5 lg:pb-8"><div className="mx-auto max-w-7xl"><Outlet /></div></main>
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t vidro pb-[env(safe-area-inset-bottom)] lg:hidden">
           <Aba to="/" icon={Home} label="Painel" /><Aba to="/lotes" icon={Bird} label="Lotes" />
           <button onClick={() => setRapido(true)} className="relative -mt-4 flex flex-col items-center" aria-label="Registrar"><span className="grid h-12 w-12 place-items-center rounded-full bg-gold text-brand-900 shadow-lg"><Plus size={26} /></span></button>
           <Aba to="/vendas" icon={ShoppingCart} label="Vendas" /><Aba to="/alertas" icon={Bell} label="Alertas" />
@@ -84,11 +84,11 @@ export function Layout() {
         <button onClick={() => setRapido(true)} className="btn-gold fixed bottom-6 right-6 z-30 hidden !rounded-full !px-5 !py-3 shadow-lg lg:flex"><Plus /> Registrar</button>
       </div>
       {rapido && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && setRapido(false)}>
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-4 sm:rounded-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && setRapido(false)}>
+          <div className="w-full max-w-md rounded-t-[18px] bg-white p-4 sm:rounded-[18px]">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold text-brand-900">O que deseja registrar?</h2><button onClick={() => setRapido(false)} aria-label="Fechar"><X /></button></div>
             <div className="grid gap-1.5">{RAPIDAS.filter((r) => can(r.mod)).map((r) => (
-              <Link key={r.to} to={r.to} onClick={() => setRapido(false)} className="flex min-h-12 items-center gap-3 rounded-xl bg-brand-600 px-4 text-base font-bold text-white active:scale-[.98] hover:bg-brand-800"><r.icon size={24} className="text-gold" />{r.label}</Link>))}</div>
+              <Link key={r.to} to={r.to} onClick={() => setRapido(false)} className="flex min-h-12 items-center gap-3 rounded-full bg-brand-600 px-5 text-base font-semibold text-white active:scale-95 hover:bg-brand-800"><r.icon size={24} className="text-gold" />{r.label}</Link>))}</div>
           </div>
         </div>)}
     </div>
