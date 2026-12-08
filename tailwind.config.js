@@ -4,12 +4,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { 900: '#174D32', 800: '#1d6140', 600: '#25834B', 100: '#dff1e6', 50: '#f0f8f3' },
-        gold: { DEFAULT: '#E6B83F', 600: '#c99a1f', 700: '#7a5a00', 100: '#fbf1d2' },
-        fundo: '#f5f5f7', ink: '#1d1d1f', muted: '#6e6e73', hairline: '#e0e0e0',
+        brand: {
+          900: 'rgb(var(--color-primary-strong) / <alpha-value>)',
+          800: 'rgb(var(--color-primary-hover) / <alpha-value>)',
+          600: 'rgb(var(--color-primary) / <alpha-value>)',
+          100: 'rgb(var(--color-primary-soft) / <alpha-value>)',
+          50: 'rgb(var(--color-primary-faint) / <alpha-value>)',
+        },
+        gold: {
+          DEFAULT: 'rgb(var(--color-accent) / <alpha-value>)',
+          600: 'rgb(var(--color-accent-hover) / <alpha-value>)',
+          700: 'rgb(var(--color-accent-text) / <alpha-value>)',
+          100: 'rgb(var(--color-accent-soft) / <alpha-value>)',
+        },
+        fundo: 'rgb(var(--color-bg) / <alpha-value>)',
+        ink: 'rgb(var(--color-text) / <alpha-value>)',
+        muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
+        hairline: 'rgb(var(--color-border) / <alpha-value>)',
       },
       fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter Variable"', 'system-ui', 'sans-serif'] },
-      borderColor: { DEFAULT: '#e0e0e0' },
+      borderColor: { DEFAULT: 'rgb(var(--color-border) / <alpha-value>)' },
     },
   },
   plugins: [],

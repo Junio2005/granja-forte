@@ -9,11 +9,12 @@ import { brl, dataBR, hoje, kg, num, pct, primeiroDiaMes } from '../lib/format'
 import { useAuth } from '../auth/AuthProvider'
 import { carregarAlertas } from '../lib/alertas'
 import { Aviso, Carregando, Modal, PageHeader, Secao, Stat } from '../components/ui'
+import { chart } from '../lib/tokens'
 
 const seguro = async (p: Promise<any[]>) => { try { return await p } catch { return [] } }
 const Grafico = ({ titulo, children, vazio }: { titulo: string; children: React.ReactNode; vazio?: boolean }) => (
   <div className="card"><h3 className="mb-1 text-sm font-semibold text-ink sm:mb-2 sm:text-base">{titulo}</h3><div className="h-48 sm:h-60">{vazio ? <div className="grid h-full place-items-center text-sm text-slate-500">Sem dados no período.</div> : <ResponsiveContainer>{children as any}</ResponsiveContainer>}</div></div>)
-const cores = ['#25834B', '#E6B83F', '#0369a1', '#b45309', '#7c3aed', '#be123c']
+const cores = chart.serie
 
 export function Dashboard() {
   const { config, can } = useAuth()
@@ -70,15 +71,15 @@ export function Dashboard() {
       </Secao>}
       <h2 className="mb-1.5 mt-6 text-base font-semibold text-ink sm:mb-2 sm:mt-9 sm:text-xl">Gráficos</h2>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Grafico titulo="Evolução dos lotes (aves)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, Vivas: l.vivas, Mortas: l.mortos, Abatidas: l.abatidas_encaminhadas }))}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />
-          <Bar maxBarSize={56} dataKey="Vivas" stackId="a" fill="#25834B" /><Bar maxBarSize={56} dataKey="Abatidas" stackId="a" fill="#E6B83F" /><Bar maxBarSize={56} dataKey="Mortas" stackId="a" fill="#dc2626" /></BarChart></Grafico>
-        <Grafico titulo="Mortalidade por lote (%)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, pct: Number(l.mortalidade_pct) }))}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} unit="%" /><Tooltip formatter={(v: any) => `${v}%`} /><Bar maxBarSize={56} dataKey="pct" name="Mortalidade" fill="#dc2626" /></BarChart></Grafico>
-        <Grafico titulo="Consumo de ração (kg/mês)" vazio={!racaoMensal(d.consumo, f).length}><BarChart data={racaoMensal(d.consumo, f)}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar maxBarSize={56} dataKey="kg" name="Ração (kg)" fill="#E6B83F" /></BarChart></Grafico>
-        <Grafico titulo="Evolução do peso das aves (kg)" vazio={!peso.length}><LineChart data={peso}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="data" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />{nomesPeso.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls />)}</LineChart></Grafico>
+        <Grafico titulo="Evolução dos lotes (aves)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, Vivas: l.vivas, Mortas: l.mortos, Abatidas: l.abatidas_encaminhadas }))}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />
+          <Bar maxBarSize={56} dataKey="Vivas" stackId="a" fill={chart.verde} /><Bar maxBarSize={56} dataKey="Abatidas" stackId="a" fill={chart.ouro} /><Bar maxBarSize={56} dataKey="Mortas" stackId="a" fill={chart.vermelho} /></BarChart></Grafico>
+        <Grafico titulo="Mortalidade por lote (%)" vazio={!lotesVis.length}><BarChart data={lotesVis.map((l) => ({ lote: l.nome, pct: Number(l.mortalidade_pct) }))}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="lote" fontSize={12} /><YAxis fontSize={12} unit="%" /><Tooltip formatter={(v: any) => `${v}%`} /><Bar maxBarSize={56} dataKey="pct" name="Mortalidade" fill={chart.vermelho} /></BarChart></Grafico>
+        <Grafico titulo="Consumo de ração (kg/mês)" vazio={!racaoMensal(d.consumo, f).length}><BarChart data={racaoMensal(d.consumo, f)}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar maxBarSize={56} dataKey="kg" name="Ração (kg)" fill={chart.ouro} /></BarChart></Grafico>
+        <Grafico titulo="Evolução do peso das aves (kg)" vazio={!peso.length}><LineChart data={peso}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="data" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Legend />{nomesPeso.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls />)}</LineChart></Grafico>
         {fin && <>
-          <Grafico titulo="Vendas mensais" vazio={!vendasMensais(d.vendas, f).length}><BarChart data={vendasMensais(d.vendas, f)}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar maxBarSize={56} dataKey="total" name="Vendas" fill="#25834B" /></BarChart></Grafico>
-          <Grafico titulo="Receitas × despesas" vazio={!serie.length}><BarChart data={serie}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend /><Bar maxBarSize={56} dataKey="receitas" name="Receitas" fill="#25834B" /><Bar maxBarSize={56} dataKey="despesas" name="Despesas" fill="#dc2626" /></BarChart></Grafico>
-          <Grafico titulo="Resultado financeiro" vazio={!serie.length}><ComposedChart data={serie}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar maxBarSize={56} dataKey="resultado" name="Resultado" fill="#E6B83F" /></ComposedChart></Grafico></>}
+          <Grafico titulo="Vendas mensais" vazio={!vendasMensais(d.vendas, f).length}><BarChart data={vendasMensais(d.vendas, f)}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar maxBarSize={56} dataKey="total" name="Vendas" fill={chart.verde} /></BarChart></Grafico>
+          <Grafico titulo="Receitas × despesas" vazio={!serie.length}><BarChart data={serie}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend /><Bar maxBarSize={56} dataKey="receitas" name="Receitas" fill={chart.verde} /><Bar maxBarSize={56} dataKey="despesas" name="Despesas" fill={chart.vermelho} /></BarChart></Grafico>
+          <Grafico titulo="Resultado financeiro" vazio={!serie.length}><ComposedChart data={serie}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Bar maxBarSize={56} dataKey="resultado" name="Resultado" fill={chart.ouro} /></ComposedChart></Grafico></>}
       </div>
     </div>)
 }

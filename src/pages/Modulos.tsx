@@ -12,6 +12,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { Aviso, Carregando, PageHeader, Stat } from '../components/ui'
 import type { CrudConfig } from '../modules/CrudPage'
 import type { Row } from '../lib/types'
+import { chart } from '../lib/tokens'
 
 export const LotesPage = () => <CrudPage cfg={lotesCfg} />
 export const MortalidadePage = () => {
@@ -50,7 +51,7 @@ export function PesagemPage() {
   const pes = useTabela('pesagens', '*', { col: 'data' }); const lotes = useTabela('v_lotes_resumo'); const { config } = useAuth()
   const dados = evolucaoPeso(pes.data ?? [], lotes.data ?? [], {})
   const nomes = (lotes.data ?? []).map((l) => l.nome).filter((n) => dados.some((d) => d[n] != null))
-  const cores = ['#25834B', '#E6B83F', '#0369a1', '#b45309', '#7c3aed', '#be123c']
+  const cores = chart.serie
   const topo = (
     <>
       <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -63,8 +64,8 @@ export function PesagemPage() {
         })}
       </div>
       {dados.length > 0 && <div className="card mb-3"><h3 className="mb-2 font-semibold text-ink">Evolução do peso médio (kg)</h3>
-        <div className="h-64"><ResponsiveContainer><LineChart data={dados}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="data" tickFormatter={dataBR} fontSize={12} /><YAxis fontSize={12} /><Tooltip labelFormatter={(l: any) => dataBR(String(l))} /><Legend />
-          <ReferenceLine y={config.peso_alvo_kg} stroke="#E6B83F" strokeDasharray="5 5" label="Meta" />
+        <div className="h-64"><ResponsiveContainer><LineChart data={dados}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="data" tickFormatter={dataBR} fontSize={12} /><YAxis fontSize={12} /><Tooltip labelFormatter={(l: any) => dataBR(String(l))} /><Legend />
+          <ReferenceLine y={config.peso_alvo_kg} stroke={chart.ouro} strokeDasharray="5 5" label="Meta" />
           {nomes.map((n, i) => <Line key={n} dataKey={n} stroke={cores[i % cores.length]} strokeWidth={2} connectNulls dot />)}</LineChart></ResponsiveContainer></div></div>}
     </>)
   return <CrudPage cfg={{ ...pesagensCfg, topo }} />
@@ -179,8 +180,8 @@ export function FinanceiroPage() {
         <Stat label="Saldo de caixa" valor={brl(caixaIn - caixaOut)} sub="Recebido − pago" tom={caixaIn - caixaOut >= 0 ? 'bom' : 'ruim'} />
       </div>
       <div className="card mb-3"><div className="mb-2 flex items-center justify-between"><h3 className="font-semibold text-brand-900">Fluxo de caixa mensal</h3><input type="number" className="!w-24" value={ano} onChange={(e) => setAno(e.target.value)} /></div>
-        <div className="h-56"><ResponsiveContainer><BarChart data={fluxo}><CartesianGrid stroke="#eceeed" vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend />
-          <Bar maxBarSize={56} dataKey="entradas" fill="#25834B" name="Entradas" /><Bar maxBarSize={56} dataKey="saidas" fill="#dc2626" name="Saídas" /><Bar maxBarSize={56} dataKey="saldo" fill="#E6B83F" name="Saldo" /></BarChart></ResponsiveContainer></div></div>
+        <div className="h-56"><ResponsiveContainer><BarChart data={fluxo}><CartesianGrid stroke={chart.grade} vertical={false} /><XAxis dataKey="mes" fontSize={12} /><YAxis fontSize={12} /><Tooltip formatter={(v: any) => brl(v)} /><Legend />
+          <Bar maxBarSize={56} dataKey="entradas" fill={chart.verde} name="Entradas" /><Bar maxBarSize={56} dataKey="saidas" fill={chart.vermelho} name="Saídas" /><Bar maxBarSize={56} dataKey="saldo" fill={chart.ouro} name="Saldo" /></BarChart></ResponsiveContainer></div></div>
     </>)
   return <CrudPage cfg={{ ...lancCfg([...desp, ...rec], acoes), topo }} />
 }
