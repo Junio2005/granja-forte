@@ -1,0 +1,57 @@
+/*
+ * Design tokens em 3 camadas: primitivo -> semântico -> componente.
+ * Cores em canais "R G B" para o Tailwind aceitar opacidade (ex.: bg-brand-600/20).
+ * Os componentes só devem usar as camadas semântica e de componente.
+ */
+:root {
+  /* 1. Primitivos: valores brutos da marca */
+  --p-green-900: 23 77 50;     /* #174D32 */
+  --p-green-800: 29 97 64;     /* #1d6140 */
+  --p-green-600: 37 131 75;    /* #25834B */
+  --p-green-100: 223 241 230;  /* #dff1e6 */
+  --p-green-50: 240 248 243;   /* #f0f8f3 */
+  --p-gold-500: 230 184 63;    /* #E6B83F */
+  --p-gold-600: 201 154 31;    /* #c99a1f */
+  --p-gold-700: 122 90 0;      /* #7a5a00 */
+  --p-gold-100: 251 241 210;   /* #fbf1d2 */
+  --p-gray-50: 245 245 247;    /* #f5f5f7 */
+  --p-gray-200: 224 224 224;   /* #e0e0e0 */
+  --p-gray-500: 110 110 115;   /* #6e6e73 */
+  --p-gray-900: 29 29 31;      /* #1d1d1f */
+  --p-slate-300: 203 213 225;  /* #cbd5e1 */
+  --p-white: 255 255 255;
+
+  --p-radius-sm: 11px;
+  --p-radius-lg: 18px;
+
+  /* 2. Semânticos: finalidade */
+  --color-primary: var(--p-green-600);
+  --color-primary-hover: var(--p-green-800);
+  --color-primary-strong: var(--p-green-900);
+  --color-primary-soft: var(--p-green-100);
+  --color-primary-faint: var(--p-green-50);
+  --color-accent: var(--p-gold-500);
+  --color-accent-hover: var(--p-gold-600);
+  --color-accent-text: var(--p-gold-700);
+  --color-accent-soft: var(--p-gold-100);
+  --color-bg: var(--p-gray-50);
+  --color-surface: var(--p-white);
+  --color-text: var(--p-gray-900);
+  --color-text-muted: var(--p-gray-500);
+  --color-border: var(--p-gray-200);
+  --color-border-input: var(--p-slate-300);
+  --color-focus: var(--p-green-600);
+
+  /* 3. Componentes */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-bg-hover: var(--color-primary-hover);
+  --btn-accent-bg: var(--color-accent);
+  --btn-accent-bg-hover: var(--color-accent-hover);
+  --btn-accent-fg: var(--color-primary-strong);
+  --input-border: var(--color-border-input);
+  --input-border-focus: var(--color-primary);
+  --input-radius: var(--p-radius-sm);
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-radius: var(--p-radius-lg);
+}

@@ -150,11 +150,11 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
     <div>
       <PageHeader titulo={cfg.titulo} sub={cfg.sub}>
         {cfg.extra}
-        {podeEscrever && <button className="btn-gold" onClick={() => setNovo(true)}><Plus size={18} />{cfg.botaoNovo}</button>}
+        {podeEscrever && <button className="btn-primary" onClick={() => setNovo(true)}><Plus size={18} />{cfg.botaoNovo}</button>}
       </PageHeader>
       {cfg.topo}
       <div className="card mb-2 flex items-center gap-2 !p-2 sm:mb-3 sm:!p-4">
-        <div className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" /><input className="pl-9" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
+        <div className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3 top-3.5 text-slate-400" /><input className="!rounded-full pl-9" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
         {temFiltro && <button className="btn-ghost relative sm:hidden" aria-label="Filtros" onClick={() => setFiltroAberto(true)}><SlidersHorizontal size={18} />{filtrosAtivos > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{filtrosAtivos}</span>}</button>}
         <div className="hidden gap-2 sm:flex">{filtrosEl}</div>
       </div>
