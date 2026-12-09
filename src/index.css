@@ -4,7 +4,7 @@
   html, body, #root { height: 100%; }
   body { @apply bg-fundo text-ink antialiased; letter-spacing: -0.011em; -webkit-tap-highlight-color: transparent; }
   input, select, textarea { @apply w-full rounded-[var(--input-radius)] border border-[rgb(var(--input-border))] bg-white px-3 py-2 text-[15px] outline-none sm:py-2.5 sm:text-base focus:border-[rgb(var(--input-border-focus))] focus:ring-2 focus:ring-brand-600/20; }
-  input[type=checkbox] { @apply h-5 w-5 w-auto; }
+  input[type=checkbox] { @apply h-5 w-5 w-auto; accent-color: rgb(var(--color-primary)); }
 }
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[15px] font-medium transition active:scale-95 disabled:opacity-50 sm:px-5 sm:py-2.5 sm:text-base; }

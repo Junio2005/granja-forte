@@ -15,9 +15,9 @@ function Guarda({ mod, children }: { mod: string; children: JSX.Element }) {
   return ok ? children : <Aviso tipo="erro">Você não tem acesso a este módulo.</Aviso>
 }
 export function App() {
-  const { session, profile, carregando, sair } = useAuth()
+  const { session, profile, carregando, sair, recuperando } = useAuth()
   if (carregando) return <Carregando />
-  if (!session) return <Login />
+  if (!session || recuperando) return <Login />
   if (!profile?.ativo) return (
     <div className="grid min-h-full place-items-center p-4"><div className="card max-w-sm space-y-3 text-center"><h1 className="text-xl font-bold text-brand-900">Acesso pendente</h1>
       <p className="text-slate-600">Seu cadastro foi criado, mas ainda precisa ser liberado por um administrador.</p><button className="btn-ghost" onClick={sair}>Sair</button></div></div>)
