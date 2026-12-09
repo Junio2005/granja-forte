@@ -50,13 +50,22 @@ export function Login() {
     }
     setOcupado(false)
   }
-  const trocar = (m: Modo) => { setModo(m); setMsg(null) }
+  // Troca de modo com uma lâmina verde que cruza o cartão; o conteúdo muda no meio da passada.
+  const [varrendo, setVarrendo] = useState(false)
+  const trocar = (m: Modo) => {
+    const parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (parado || varrendo) { setModo(m); setMsg(null); return }
+    setVarrendo(true)
+    setTimeout(() => { setModo(m); setMsg(null) }, 320)
+    setTimeout(() => setVarrendo(false), 700)
+  }
   const titulo = recuperando ? 'Criar nova senha' : modo === 'criar' ? 'Criar conta' : modo === 'esqueci' ? 'Recuperar senha' : 'Entrar'
   const botao = recuperando ? 'Salvar nova senha' : modo === 'criar' ? 'Criar conta' : modo === 'esqueci' ? 'Enviar link' : 'Entrar'
 
   return (
     <div className="grid min-h-full place-items-center bg-fundo p-4">
-      <form onSubmit={enviar} className="w-full max-w-sm space-y-3 rounded-[18px] border border-hairline bg-white p-6">
+      <form onSubmit={enviar} className="relative w-full max-w-sm space-y-3 overflow-hidden rounded-[18px] border border-hairline bg-white p-6">
+        {varrendo && <div className="lamina" aria-hidden />}
         <div className="flex flex-col items-center text-center"><Logo size={64} /><h1 className="mt-2 text-3xl font-semibold text-ink">GRANJA FORTE</h1><p className="text-sm font-medium text-gold-700">Gestão Avícola Inteligente</p></div>
         <h2 className="pt-1 text-center text-base font-semibold text-ink">{titulo}</h2>
         {!configurado && <Aviso tipo="erro">Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (veja .env.example).</Aviso>}

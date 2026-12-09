@@ -23,3 +23,10 @@
 h1, h2, h3 { letter-spacing: -0.022em; }
 :focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: 2px; }
 .vidro { background: rgba(255,255,255,.8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+
+/* Lâmina da troca Entrar <-> Criar conta */
+.lamina { position: absolute; inset: -10% auto -10% 0; width: 140%; z-index: 10; pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--color-accent)) 0 6px, rgb(var(--color-primary-strong)) 6px);
+  transform: translateX(-130%) skewX(-12deg); animation: lamina .7s cubic-bezier(.65,0,.35,1) forwards; }
+@keyframes lamina { to { transform: translateX(130%) skewX(-12deg); } }
+@media (prefers-reduced-motion: reduce) { .lamina { display: none; } }
